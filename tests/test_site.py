@@ -14,13 +14,15 @@ def test_flatpak_command_has_copy_button() -> None:
     assert 'class="copy"' in html
     assert 'aria-label="Copy the install command"' in html
     assert "navigator.clipboard.writeText" in html
+    assert "querySelector('.term .cmd')" in html
     assert 'class="term-head" aria-hidden="true"' not in html
 
     terminal = re.search(r'<div class="term-head">(.*?)</div>', html, re.S)
     assert terminal is not None
     assert 'class="copy"' in terminal.group(1)
     assert "i-close" not in terminal.group(1)
-    assert (
-        f"flatpak install --user https://brent-holden.github.io/{repo}/{repo}.flatpakref"
-        in html
-    )
+    command = f"flatpak install --user https://brent-holden.github.io/{repo}/{repo}.flatpakref"
+    assert command in html
+    body = re.search(r'<div class="term-body">(.*?)</div>', html, re.S)
+    assert body is not None
+    assert command in body.group(1)
