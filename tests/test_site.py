@@ -46,3 +46,12 @@ def test_stylesheet_is_well_formed() -> None:
             assert depth >= 0, "unbalanced closing brace in stylesheet"
     assert depth == 0, "unclosed rule in stylesheet"
     assert ".cta {" in css and "text-align: center" in css
+
+def test_repository_and_collection_links() -> None:
+    """The repo link is a visible button, and the footer links the app collection."""
+    root = Path(__file__).resolve().parents[1]
+    html = (root / "site" / "index.html").read_text(encoding="utf-8")
+    assert f'class="source-btn" href="https://github.com/brent-holden/{root.name}"' in html
+    assert "View source on GitHub" in html
+    footer = html[html.index("<footer>") : html.index("</footer>")]
+    assert 'href="https://brent-holden.github.io/"' in footer
