@@ -1,0 +1,8 @@
+{
+  "uuid": "shelfside@shelfside.app",
+  "name": "Shelfside Companion",
+  "description": "Launch/toggle Shelfside and keep its window above other windows. Requires the Shelfside app; the app works without this extension.",
+  "shell-version": ["46", "47", "48", "49", "50", "51"],
+  "version": 1,
+  "url": "https://github.com/brent-holden/shelfside"
+}

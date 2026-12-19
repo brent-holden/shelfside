@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shelfside"
+version = "0.1.0"
+description = "Persistent drag-and-drop shelves for GNOME"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Shelfside contributors" }]
+keywords = ["gnome", "gtk4", "libadwaita", "drag-and-drop", "shelf"]
+classifiers = [
+    "Environment :: X11 Applications :: GTK",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Desktop Environment :: GNOME",
+]
+# PyGObject, GTK4, and libadwaita are system packages on Fedora; see README.
+dependencies = []
+
+[project.gui-scripts]
+shelfside = "shelfside.application:main"
+
+[tool.setuptools.packages.find]
+include = ["shelfside*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "ui: tests that need a display (run under Xvfb)",
+    "cli: tests that need an isolated D-Bus session",
+]

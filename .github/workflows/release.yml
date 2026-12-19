@@ -1,0 +1,106 @@
+# Builds the RPM, DEB, and Flatpak bundle for a published release and
+# attaches them to it.  The Flatpak repository itself is signed and
+# published separately by the maintainer (see README ▸ Releasing); this
+# workflow only attaches the unsigned single-file bundle.
+name: Release packages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and attach packages to (e.g. v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  rpm:
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:45
+    steps:
+      - name: Install build tools
+        run: dnf install -y -q rpm-build desktop-file-utils git
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Build
+        run: packaging/build-rpm.sh
+      - name: Install on a clean system and import
+        run: |
+          dnf install -y -q dist/*.rpm
+          cd /tmp
+          python3 -I -c "import sys; sys.path.insert(0, '/usr/share/shelfside'); import shelfside; print('RPM import OK', shelfside.__version__)"
+          shelfside --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm
+          path: dist/*.rpm
+
+  deb:
+    runs-on: ubuntu-latest
+    container: docker.io/library/ubuntu:26.04
+    steps:
+      - name: Install build tools
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates >/dev/null
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Build
+        run: packaging/build-deb.sh
+      - name: Install on a clean system and import
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get install -y -qq ./dist/*.deb >/dev/null
+          cd /tmp
+          python3 -I -c "import sys; sys.path.insert(0, '/usr/share/shelfside'); import shelfside; print('DEB import OK', shelfside.__version__)"
+          shelfside --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: dist/*.deb
+
+  flatpak:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Flatpak tooling
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            flatpak flatpak-builder ca-certificates git >/dev/null
+          sudo flatpak remote-add --if-not-exists flathub \
+            https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak remote-add --user --if-not-exists flathub \
+            https://dl.flathub.org/repo/flathub.flatpakrepo
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Build bundle and unsigned local repo
+        run: packaging/build-flatpak.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flatpak
+          path: dist/*.flatpak
+
+  attach:
+    needs: [rpm, deb, flatpak]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Attach packages to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"

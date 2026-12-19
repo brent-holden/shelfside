@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build outputs (never commit packages or the local Flatpak repo)
+dist/
+.flatpak-builder/
+*.flatpak
+*.rpm
+*.deb

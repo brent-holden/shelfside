@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Shelfside
+Comment=Persistent drag-and-drop shelves for files, links, and text
+Exec=shelfside
+Icon=io.github.shelfside.Shelfside
+Terminal=false
+Categories=Utility;GTK;
+Keywords=shelf;drag;drop;files;links;text;
+StartupNotify=true
+StartupWMClass=io.github.shelfside.Shelfside
+Actions=Toggle;
+
+[Desktop Action Toggle]
+Name=Toggle Shelfside
+Exec=shelfside --toggle

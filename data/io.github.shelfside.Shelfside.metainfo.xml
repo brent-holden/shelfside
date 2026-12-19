@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.shelfside.Shelfside</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Shelfside</name>
+  <summary>Persistent drag-and-drop shelves for files, links, and text</summary>
+  <description>
+    <p>
+      Shelfside is a compact GNOME utility for collecting files, folders,
+      web links, and text on named shelves. Shelves are durable: unlike a
+      temporary clipboard, they survive restarts and can be created, renamed,
+      colored, pinned, and deleted.
+    </p>
+    <p>
+      Drag items back out to Files, an editor, a browser, or another shelf.
+      Drags are copy-only and never move or delete the source. Shelfside can
+      export a shelf as UTF-8 text, create a safe ZIP from selected local
+      files, reveal files through the file manager, and report missing
+      references without touching them.
+    </p>
+    <p>
+      A command-line interface supports add, list, export, and window toggle
+      operations through the running application, so scripts never create a
+      second store writer.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.shelfside.Shelfside.desktop</launchable>
+  <url type="homepage">https://github.com/brent-holden/shelfside</url>
+  <provides>
+    <binary>shelfside</binary>
+  </provides>
+  <developer id="io.github.shelfside">
+    <name>Shelfside contributors</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <releases>
+    <release version="0.1.0" date="2026-12-18"/>
+  </releases>
+</component>

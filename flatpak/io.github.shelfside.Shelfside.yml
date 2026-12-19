@@ -1,0 +1,58 @@
+id: io.github.shelfside.Shelfside
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: shelfside
+
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+
+  # Shelves hold references to arbitrary files the user drops on them, so
+  # the app needs the same paths the user can see on the host.
+  - --filesystem=host
+
+  # "Reveal in Files" talks to the host file manager.  Opening a URI uses
+  # the standard OpenURI portal through GIO.
+  - --talk-name=org.freedesktop.FileManager1
+
+modules:
+  - name: shelfside
+    buildsystem: simple
+    build-commands:
+      - install -d /app/share/shelfside
+      - cp -r src/shelfside /app/share/shelfside/
+      - find /app/share/shelfside -name __pycache__ -type d -prune -exec rm -rf {} +
+      - python3 -m compileall -q /app/share/shelfside
+      - install -Dm755 shelfside.sh /app/bin/shelfside
+      - install -Dm644 src/data/io.github.shelfside.Shelfside.desktop
+          /app/share/applications/io.github.shelfside.Shelfside.desktop
+      - desktop-file-validate
+          /app/share/applications/io.github.shelfside.Shelfside.desktop
+      - install -Dm644 src/data/io.github.shelfside.Shelfside.metainfo.xml
+          /app/share/metainfo/io.github.shelfside.Shelfside.metainfo.xml
+      - install -Dm644
+          src/data/icons/hicolor/scalable/apps/io.github.shelfside.Shelfside.svg
+          /app/share/icons/hicolor/scalable/apps/io.github.shelfside.Shelfside.svg
+      # Kept for parity with the RPM/DEB payload.  A Flatpak cannot install
+      # or enable a GNOME Shell extension on the host.
+      - install -Dm644 src/gnome-extension/metadata.json
+          /app/share/shelfside/gnome-extension/metadata.json
+      - install -Dm644 src/gnome-extension/extension.js
+          /app/share/shelfside/gnome-extension/extension.js
+      - install -Dm644 src/gnome-extension/package.json
+          /app/share/shelfside/gnome-extension/package.json
+    sources:
+      - type: dir
+        path: ../shelfside
+        dest: src/shelfside
+      - type: dir
+        path: ../data
+        dest: src/data
+      - type: dir
+        path: ../gnome-extension
+        dest: src/gnome-extension
+      - type: file
+        path: shelfside.sh

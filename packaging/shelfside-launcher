@@ -1,0 +1,5 @@
+#!/bin/sh
+# Launcher installed as /usr/bin/shelfside by the .rpm and .deb packages.
+PYTHONPATH=/usr/share/shelfside
+export PYTHONPATH
+exec /usr/bin/python3 -m shelfside "$@"

@@ -1,0 +1,63 @@
+# Runs the full headless test suite and builds the RPM and DEB on every
+# push and pull request.  Tests use a private Xvfb display, a private D-Bus
+# session, temporary HOME/XDG directories, and no IPv4/IPv6 sockets.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: docker.io/library/ubuntu:26.04
+    steps:
+      - name: Install dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run:
+          |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends \
+            python3 python3-gi python3-gi-cairo python3-pytest \
+            gir1.2-glib-2.0 gir1.2-gtk-4.0 gir1.2-adw-1 \
+            gir1.2-gdkpixbuf-2.0 \
+            xvfb xauth dbus-daemon desktop-file-utils appstream \
+            ca-certificates git >/dev/null
+      - uses: actions/checkout@v4
+      - name: Headless test suite
+        run: tests/headless.sh
+      - name: Desktop entry and AppStream metadata
+        run: |
+          desktop-file-validate data/io.github.shelfside.Shelfside.desktop
+          appstreamcli validate --no-net data/io.github.shelfside.Shelfside.metainfo.xml
+
+  rpm:
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:45
+    steps:
+      - name: Install build tools
+        run: dnf install -y -q rpm-build desktop-file-utils git
+      - uses: actions/checkout@v4
+      - name: Build RPM
+        run: packaging/build-rpm.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm
+          path: dist/*.rpm
+
+  deb:
+    runs-on: ubuntu-latest
+    container: docker.io/library/ubuntu:26.04
+    steps:
+      - name: Install build tools
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates >/dev/null
+      - uses: actions/checkout@v4
+      - name: Build DEB
+        run: packaging/build-deb.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: dist/*.deb
