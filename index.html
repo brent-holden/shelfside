@@ -320,19 +320,6 @@
     }
     @keyframes blink { 0%, 50% { opacity: .85 } 50.01%, 100% { opacity: 0 } }
 
-      display: inline-flex;
-      align-items: center;
-      gap: .4rem;
-      padding: .35rem .85rem;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: transparent;
-      color: var(--dim);
-      font: inherit;
-      font-size: .85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
 
     .cta { margin-top: 1.6rem; text-align: center; }
     .install {
@@ -580,7 +567,7 @@
         </button>
       </div>
       <div class="term-body">
-        <span class="prompt">$</span><span class="caret"></span><code class="cmd">flatpak install --user https://brent-holden.github.io/shelfside/shelfside.flatpakref</code>
+        <span class="prompt">$</span><code class="cmd">flatpak install --user https://brent-holden.github.io/shelfside/shelfside.flatpakref</code>
       </div>
     </div>
 </div>
