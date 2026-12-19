@@ -12,6 +12,7 @@ def test_flatpak_command_has_copy_button() -> None:
     html = (root / "site" / "index.html").read_text(encoding="utf-8")
 
     assert 'class="copy"' in html
+    assert "The install command is readable immediately" in html
     assert 'aria-label="Copy the install command"' in html
     assert "navigator.clipboard.writeText" in html
     assert "querySelector('.term .cmd')" in html
