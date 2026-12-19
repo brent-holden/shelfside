@@ -28,3 +28,21 @@ def test_flatpak_command_has_copy_button() -> None:
     body = re.search(r'<div class="term-body">(.*?)</div>', html, re.S)
     assert body is not None
     assert command in body.group(1)
+
+def test_stylesheet_is_well_formed() -> None:
+    """A stray brace silently drops every CSS rule after it (the install button
+    lost its centering and spacing once this way)."""
+    import re
+    root = Path(__file__).resolve().parents[1]
+    html = (root / "site" / "index.html").read_text(encoding="utf-8")
+    css = html[html.index("<style>") : html.index("</style>")]
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    depth = 0
+    for ch in css:
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            assert depth >= 0, "unbalanced closing brace in stylesheet"
+    assert depth == 0, "unclosed rule in stylesheet"
+    assert ".cta {" in css and "text-align: center" in css
