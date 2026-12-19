@@ -296,7 +296,7 @@ Latest local result (Fedora 45, 2026-12-18):
 
 ```text
 $ tests/headless.sh
-51 passed, 54 warnings in 3.65s
+52 passed, 54 warnings in 3.65s
 ```
 
 That is 45 store/DnD/ZIP/CLI tests, 3 isolation tests, and 3 Xvfb UI tests.
@@ -350,7 +350,7 @@ Local verification performed for 0.1.0 (Fedora 45 host, rootless Podman):
 
 | Check | Result |
 | --- | --- |
-| `tests/headless.sh` | 51 passed |
+| `tests/headless.sh` | 52 passed |
 | RPM build | `dist/shelfside-0.1.0-1.fc45.noarch.rpm` |
 | RPM install, Fedora 45 container | `dnf install` OK; `shelfside --version` → `Shelfside 0.1.0`; Python import, desktop, metainfo, icon, extension files OK |
 | DEB build | `dist/shelfside_0.1.0_all.deb` |
